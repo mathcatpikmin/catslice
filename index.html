@@ -92,9 +92,13 @@ function start(){try{AC=AC||new AudioContext();AC.resume()}catch(e){}items=[];pa
 function expr(){const need=S.pairs.filter(p=>!S.found.has(key(...p)));const have=items.some(o=>!o.old&&o.a*o.b===S.target);
  if(!have||Math.random()<.35){const p=pick(need.length?need:S.pairs);return Math.random()<.5?[p[0],p[1]]:[p[1],p[0]]}
  let a,b;do{if(Math.random()<.6){const p=pick(S.pairs);a=p[0];b=p[1]+pick([-1,1])}else{a=pick(sel);b=1+(Math.random()*10|0)}if(Math.random()<.5)[a,b]=[b,a]}while(a*b===S.target||a<1||b<1||a>10||b>10);return[a,b]}
-function spawn(){const q=Math.random(),boom=S.time>10&&q<.08&&!items.some(o=>o.bomb),bone=!boom&&q<.22,life=!boom&&!bone&&S.hearts<3&&q>.93&&!items.some(o=>o.life),r=Math.max(34,U*(W>H?.13:.12)),span=Math.min(W,H*1.5),x=(W-span)/2+rnd(r,span-r),grav=H*.45,hi=(S.hi=!S.hi),h=hi?rnd(.66,.78):rnd(.5,.6),peak=H*h; /* 最低到畫面一半(慢)，最高到月亮(快) */
+function spawn(){const q=Math.random(),boom=S.time>10&&q<.08&&!items.some(o=>o.bomb),bone=!boom&&q<.22,life=!boom&&!bone&&S.hearts<3&&q>.93&&!items.some(o=>o.life),r=Math.max(34,U*(W>H?.13:.12)),span=Math.min(W,H*1.5),grav=H*.45,hi=(S.hi=!S.hi),h=hi?rnd(.66,.78):rnd(.5,.6),peak=H*h; /* 最低到畫面一半(慢)，最高到月亮(快) */
  
- const o={x,y:H+r,r,vy:-Math.sqrt(2*grav*(peak+r)),vx:(W/2-x)*rnd(.1,.3),grav,rot:rnd(-.3,.3),vr:rnd(-.6,.6),bone,bomb:boom,life,f:rnd(0,6)|0,k:.78+(h-.5)/.28*.47};if(!bone&&!boom&&!life)[o.a,o.b]=expr();items.push(o)}
+ /* 左往右、右往左交錯；起點避開上一個，軌跡不重複 */
+ const T=2*Math.sqrt(2*(peak+r)/grav),lo=(W-span)/2+r,len=span-2*r;let dir=Math.random()<.5?1:-1;if(dir===S.d1&&dir===S.d2)dir=-dir;S.d2=S.d1;S.d1=dir;
+ let u,n=0;do u=rnd(0,.6);while(++n<8&&Math.abs((dir>0?u:1-u)-S.lastU)<.22);S.lastU=dir>0?u:1-u;
+ const e=u+rnd(.25,1-u),x=lo+len*(dir>0?u:1-u),x1=lo+len*(dir>0?e:1-e);
+ const o={x,y:H+r,r,vy:-Math.sqrt(2*grav*(peak+r)),vx:(x1-x)/T,grav,rot:rnd(-.3,.3),vr:rnd(-.6,.6),bone,bomb:boom,life,f:rnd(0,6)|0,k:.78+(h-.5)/.28*.47};if(!bone&&!boom&&!life)[o.a,o.b]=expr();items.push(o)}
 function burst(x,y,c,n){for(let i=0;i<n;i++){const a=rnd(0,7),v=rnd(60,420);parts.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,c,r:rnd(2,8),t:rnd(.4,.9)})}}
 function halves(o,ang){for(const s of[-1,1])parts.push({half:s,f:o.f,x:o.x,y:o.y,r:o.r,ang,vx:-Math.sin(ang)*s*120,vy:Math.cos(ang)*s*120-80,rot:0,vr:s*3,t:1})}
 function lose(){S.hearts--;S.combo=0;S.shake=.35;if(S.hearts<=0)over('三條貓命用完了')}
