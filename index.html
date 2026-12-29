@@ -19,10 +19,10 @@ ol{margin:0;padding:8px 18px;list-style:none;width:240px;background:rgba(255,255
 ol li{display:flex;justify-content:space-between;padding:3px 0}.me{color:#ffe45c;font-weight:900}
 .ver{display:flex;gap:8px}.ver button{font-size:16px;padding:9px 16px;background:rgba(255,255,255,.15);box-shadow:none}.ver button.on{background:linear-gradient(#ffe45c,#ff8a3d);color:#3a0d4f}
 h2{margin:0;font-size:20px;color:#ffb3d9}
-#menu{gap:10px;padding:14px}
+#menu{gap:8px;padding:10px}#menu>*{flex-shrink:0}#story{padding:6px 14px!important;line-height:1.6!important;font-size:15px!important}input{padding:7px 14px!important}#go{padding:8px 40px}
 h1{font-size:clamp(40px,12vw,54px);line-height:1.1;letter-spacing:4px;color:#ffe9a0;text-shadow:0 3px 0 #b3122e,0 0 6px #3a0512,0 0 30px #ff7a3d}
 h1 small{display:block;font-size:.46em;letter-spacing:8px;color:#fff;text-shadow:0 2px 0 #b3122e,0 0 12px #ff5ca8}
-#hero{height:min(24vh,200px);filter:drop-shadow(0 0 22px #ffd86b);animation:float 2.2s ease-in-out infinite;flex-shrink:0}
+#hero{height:min(18vh,170px);filter:drop-shadow(0 0 22px #ffd86b);animation:float 2.2s ease-in-out infinite;flex-shrink:0}
 @keyframes float{50%{transform:translateY(-10px) rotate(-2deg)}}
 #story{max-width:300px;padding:10px 18px;color:#4a1a10;font-size:16px;line-height:1.75;background:linear-gradient(90deg,#d9b877,#fbeecb 8%,#fbeecb 92%,#d9b877);border-block:5px solid #7a1f1f;border-radius:6px;box-shadow:0 6px 18px #0007}
 #go{font-size:30px;letter-spacing:6px;background:linear-gradient(#e8323f,#8f0f22);border-color:#ffd86b;box-shadow:0 6px 0 #4d0712,0 0 24px #ff7a3d;animation:pulse 1.4s ease-in-out infinite}
@@ -32,6 +32,10 @@ h1 small{display:block;font-size:.46em;letter-spacing:8px;color:#fff;text-shadow
 .card{width:100%;max-width:320px;max-height:86%;overflow:auto;display:flex;flex-direction:column;align-items:center;gap:10px;color:#4a1a10;background:#fbeecb;border:6px double #7a1f1f;border-radius:14px;padding:18px}
 .card h2{color:#8f0f22}.card ol{color:#fff;background:#4a1a3c}.card ul{margin:0;padding-left:20px;text-align:left;font-size:17px;line-height:1.8}
 .card button{font-size:18px;padding:8px 30px}
+#chips{display:grid;grid-template-columns:repeat(5,48px);gap:8px}
+.card #chips button{width:48px;height:48px;padding:0;font-size:22px;border-radius:50%;background:#fff;color:#8f0f22;border-color:#c9a46a;box-shadow:none}
+.card #chips button.on{background:linear-gradient(#e8323f,#8f0f22);color:#fff;border-color:#ffd86b}
+.card .row button{font-size:18px;padding:8px 22px;color:#fff;background:linear-gradient(#ffb347,#ff4f7b)}
 </style></head><body>
 <div id="wrap"><div id="stage"><canvas id="c"></canvas>
 <div id="menu"><h1>喵刃傳<small>九九秘卷</small></h1>
@@ -40,11 +44,13 @@ h1 small{display:block;font-size:.46em;letter-spacing:8px;color:#fff;text-shadow
 <p id="info" style="display:none"></p>
 <div id="login" style="display:flex;flex-direction:column;gap:8px;align-items:center"><input id="name" maxlength="8" placeholder="武士名字"><input id="pin" inputmode="numeric" maxlength="4" placeholder="4 個數字暗號"></div>
 <p id="msg" style="color:#ff9bb0;display:none"></p><button id="go">出陣</button>
+<div class="row"><button data-m="nums" id="numbtn"></button></div>
 <div class="row"><button data-m="help">📜 遊戲說明</button><button data-m="rank">🏆 英雄榜</button></div>
 <div class="ver"><button id="v0">🎨 可愛版</button><button id="v1">✨ 華麗版</button></div>
 <p id="out" style="text-decoration:underline;font-size:14px;display:none">換一位武士</p>
 <p id="home" style="text-decoration:underline;font-size:15px;display:none">回主畫面</p></div>
-<div class="modal" id="help"><div class="card"><h2>📜 修行心得</h2><ul><li>手指滑動揮刀，切開<b>乘起來等於目標數字</b>的點心</li><li>找齊所有組合，就換下一個數字</li><li>連斬越多，分數越高、速度越快</li><li>切錯、漏掉正確答案、切到魚骨：少一條貓命</li><li>切到花火炸彈：立刻結束</li><li>櫻花可以補回一條命（最多三條）</li></ul><button data-x>領悟了</button></div></div>
+<div class="modal" id="nums"><div class="card"><h2>🔢 挑選修行數字</h2><div id="chips"></div><div class="row"><button id="all">全部</button><button data-x>決定</button></div></div></div>
+<div class="modal" id="help"><div class="card"><h2>📜 修行心得</h2><ul><li>手指滑動揮刀，切開<b>乘起來等於目標數字</b>的點心</li><li>開戰前可挑選修行數字（1～10）</li><li>找齊所有組合，就換下一個數字</li><li>連斬越多，分數越高、速度越快</li><li>切錯、漏掉正確答案、切到魚骨：少一條貓命</li><li>切到花火炸彈：立刻結束</li><li>櫻花可以補回一條命（最多三條）</li></ul><button data-x>領悟了</button></div></div>
 <div class="modal" id="rank"><div class="card"><h2 id="title2">🏆 英雄榜</h2><ol id="board"></ol><button data-x>關閉</button></div></div>
 </div></div>
 <script src="art.js"></script>
@@ -57,21 +63,23 @@ const IMG={};for(const k in ART){IMG[k]=new Image();IMG[k].src=ART[k]}
 let HD=false,fx=[];try{HD=localStorage.getItem('cs_hd')==='1'}catch(e){}
 const ok=k=>HD&&IMG[k]&&IMG[k].complete&&IMG[k].naturalWidth;
 const FRUIT=['#d9872b','#ff9ecb','#ff7a50','#eef3f0','#e63946','#ff8c1a'];
-const pairsOf=n=>{const a=[];for(let i=2;i<=9;i++){const j=n/i;if(j>=i&&j<=9&&Number.isInteger(j))a.push([i,j])}return a};
-const EASY=[12,16,18,24],HARD=[36,12,24,18,16,20,28,30,32,40,42,45,48,54,56,63,72];
+const pairsOf=n=>{const a=[];for(let i=1;i<=10;i++){const j=n/i;if(j>=i&&j<=10&&Number.isInteger(j))a.push([i,j])}return a};
+/* 玩家挑選的修行數字（1~10） */
+let sel=[1,2,3,4,5,6,7,8,9,10];try{const v=JSON.parse(localStorage.getItem('cs_sel'));if(Array.isArray(v)&&v.length)sel=v.filter(n=>n>=1&&n<=10)}catch(e){}
+const pool=()=>[...new Set(sel.flatMap(a=>[1,2,3,4,5,6,7,8,9,10].map(b=>a*b)))];
 const speed=()=>1.35+Math.min(S?S.combo:0,10)*.1; /* 連斬越多越快，扣命後歸零 */
 const rnd=(a,b)=>a+Math.random()*(b-a),pick=a=>a[Math.random()*a.length|0],key=(a,b)=>Math.min(a,b)+'x'+Math.max(a,b);
 let S=null,items=[],parts=[],texts=[],trail=[],last=0,down=null,AC;
 function beep(f,t,type='triangle',to){try{const o=AC.createOscillator(),v=AC.createGain();o.type=type;o.frequency.value=f;if(to)o.frequency.exponentialRampToValueAtTime(to,AC.currentTime+t);v.gain.setValueAtTime(.15,AC.currentTime);v.gain.exponentialRampToValueAtTime(.001,AC.currentTime+t);o.connect(v).connect(AC.destination);o.start();o.stop(AC.currentTime+t)}catch(e){}}
 function say(s,x,y,c,size=28){texts.push({s,x,y,c,size,t:1.2})}
-function newTarget(){let n;do n=pick(S.done_n<2?EASY:HARD);while(n===S.target);S.target=n;S.pairs=pairsOf(n);S.found=new Set();
+function newTarget(){let n;const all=pool();do n=pick(all);while(n===S.target);S.target=n;S.pairs=pairsOf(n);S.found=new Set();
  S.next=false;S.spawn=.5;say('新目標 '+n+'！',W/2,H*.3,'#ffe45c',34)}
 document.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>document.getElementById(b.dataset.m).style.display='flex');
 document.querySelectorAll('[data-x]').forEach(b=>b.onclick=()=>b.closest('.modal').style.display='none');
 function start(){try{AC=AC||new AudioContext();AC.resume()}catch(e){}items=[];parts=[];texts=[];fx=[];S={score:0,hearts:3,done_n:0,combo:0,dull:0,swing:0,shake:0,spawn:.3,target:0,next:false,time:0};menu.style.display='none';newTarget()}
 function expr(){const need=S.pairs.filter(p=>!S.found.has(key(...p)));const have=items.some(o=>o.a*o.b===S.target);
  if(!have||Math.random()<.35){const p=pick(need.length?need:S.pairs);return Math.random()<.5?[p[0],p[1]]:[p[1],p[0]]}
- let a,b;do{if(Math.random()<.6){const p=pick(S.pairs);a=p[0];b=p[1]+pick([-1,1])}else{a=rnd(2,10)|0;b=rnd(2,10)|0}}while(a*b===S.target||a<2||b<2||a>9||b>9);return[a,b]}
+ let a,b;do{if(Math.random()<.6){const p=pick(S.pairs);a=p[0];b=p[1]+pick([-1,1])}else{a=pick(sel);b=1+(Math.random()*10|0)}if(Math.random()<.5)[a,b]=[b,a]}while(a*b===S.target||a<1||b<1||a>10||b>10);return[a,b]}
 function spawn(){const q=Math.random(),boom=S.time>10&&q<.08&&!items.some(o=>o.bomb),bone=!boom&&q<.22,life=!boom&&!bone&&S.hearts<3&&q>.93&&!items.some(o=>o.life),r=Math.max(40,W*.12),x=rnd(r,W-r),grav=H*.45,peak=rnd(H*.45,H*.62);
  const o={x,y:H+r,r,vy:-Math.sqrt(2*grav*(peak+r)),vx:(W/2-x)*rnd(.1,.3),grav,rot:rnd(-.3,.3),vr:rnd(-.6,.6),bone,bomb:boom,life,f:rnd(0,6)|0};if(!bone&&!boom&&!life)[o.a,o.b]=expr();items.push(o)}
 function burst(x,y,c,n){for(let i=0;i<n;i++){const a=rnd(0,7),v=rnd(60,420);parts.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,c,r:rnd(2,8),t:rnd(.4,.9)})}}
@@ -120,6 +128,11 @@ function over(why){if(S.done)return;S.done=true;down=null;const u=users[me],rec=
 $('hero').src=ART.cat;
 $('home').onclick=()=>{const h=menu.querySelector('h1');h.innerHTML='喵刃傳<small>九九秘卷</small>';h.style.fontSize='';$('hero').style.display=$('story').style.display='';$('info').style.display=$('home').style.display='none';S=null;items=[];parts=[];texts=[];fx=[];screen()};
 if(document.fonts)document.fonts.load('700 30px "LXGW WenKai TC"','喵刃傳連斬漏掉了目標全部找到×?0123456789').catch(()=>{});
+function chips(){try{localStorage.setItem('cs_sel',JSON.stringify(sel))}catch(e){}
+ $('chips').replaceChildren(...[1,2,3,4,5,6,7,8,9,10].map(n=>{const b=document.createElement('button');b.textContent=n;b.className=sel.includes(n)?'on':'';
+  b.onclick=()=>{if(!sel.includes(n))sel.push(n);else if(sel.length>1)sel=sel.filter(x=>x!==n);sel.sort((x,y)=>x-y);chips()};return b}));
+ $('numbtn').textContent='🔢 修行數字：'+(sel.length===10?'全部':sel.join('、'))}
+$('all').onclick=()=>{sel=[1,2,3,4,5,6,7,8,9,10];chips()};chips();
 screen();loadBoard().then(sync);
 const pos=e=>{const r=cv.getBoundingClientRect();return{x:e.clientX-r.left,y:e.clientY-r.top,t:performance.now()}};
 cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);down=pos(e);trail=[down]});
