@@ -44,6 +44,8 @@ h1 small{display:block;font-size:.46em;letter-spacing:8px;color:#fff;text-shadow
  .col{max-width:46%;margin:auto 0}}
 @media (orientation:landscape) and (max-height:500px){#hero{height:22vh}#story{font-size:13px!important;line-height:1.45!important}.col{gap:5px}#go{font-size:24px}input{font-size:17px!important;padding:4px 12px!important}.row button,.ver button{padding:5px 14px;font-size:15px}}
 @media (min-height:850px) and (min-width:1100px) and (orientation:landscape){.col,.card{zoom:1.8}}
+#fs{position:absolute;left:10px;bottom:10px;z-index:3;display:none;font-size:18px;padding:9px 18px;background:rgba(60,10,40,.85);border-color:#ffd86b;box-shadow:0 0 14px #ff7a3d}
+@media (min-height:850px) and (orientation:landscape){#fs{font-size:26px;padding:14px 26px}}
 </style></head><body>
 <div id="wrap"><div id="stage"><canvas id="c"></canvas>
 <div id="menu"><div class="col"><h1>喵刃傳<small>九九秘卷</small></h1>
@@ -57,6 +59,7 @@ h1 small{display:block;font-size:.46em;letter-spacing:8px;color:#fff;text-shadow
 <div class="ver"><button id="v0">🎨 可愛版</button><button id="v1">✨ 華麗版</button></div>
 <p id="out" style="text-decoration:underline;font-size:14px;display:none">換一位武士</p>
 <p id="home" style="text-decoration:underline;font-size:15px;display:none">回主畫面</p></div></div>
+<button id="fs">⛶ 全螢幕</button>
 <div class="modal" id="nums"><div class="card"><h2>🔢 挑選修行數字</h2><div id="chips"></div><div class="row"><button id="all">全部</button><button data-x>決定</button></div></div></div>
 <div class="modal" id="help"><div class="card"><h2>📜 修行心得</h2><ul><li>手指滑動揮刀，切開<b>乘起來等於目標數字</b>的點心</li><li>開戰前可挑選修行數字（1～10）</li><li>找齊所有組合，就換下一個數字</li><li>連斬越多，分數越高、速度越快</li><li>切錯、漏掉正確答案、切到魚骨：少一條貓命</li><li>切到花火炸彈：立刻結束</li><li>櫻花可以補回一條命（最多三條）</li></ul><button data-x>領悟了</button></div></div>
 <div class="modal" id="rank"><div class="card"><h2 id="title2">🏆 英雄榜</h2><ol id="board"></ol><button data-x>關閉</button></div></div>
@@ -64,11 +67,11 @@ h1 small{display:block;font-size:.46em;letter-spacing:8px;color:#fff;text-shadow
 <script src="art.js"></script>
 <script>
 const cv=document.getElementById('c'),g=cv.getContext('2d'),menu=document.getElementById('menu');
-let W,H,U,K;function fit(){const r=cv.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,2);W=r.width;H=r.height;cv.width=W*d;cv.height=H*d;g.setTransform(d,0,0,d,0,0);U=Math.min(W,H*.56);K=W>H?Math.max(.75,Math.min(2.2,H/500)):Math.max(1,Math.min(1.5,U/430))}
+let W,H,U,K;function fit(){const r=cv.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,2.5);W=r.width;H=r.height;cv.width=W*d;cv.height=H*d;g.setTransform(d,0,0,d,0,0);g.imageSmoothingQuality='high';U=Math.min(W,H*.56);K=W>H?Math.max(.75,Math.min(2.2,H/500)):Math.max(1,Math.min(1.5,U/430))}
 let wide;addEventListener('resize',()=>{fit();if(wide!==W>H){wide=W>H;if(typeof items!=='undefined'){items=[];trail=[]}}});fit();wide=W>H;
 /* AI 圖片放在這裡即自動替換暫代圖：bg, cat, f0~f5, bone, bomb, sakura */
 const IMG={};for(const k in ART){IMG[k]=new Image();IMG[k].src=ART[k]}
-let HD=false,fx=[];try{HD=localStorage.getItem('cs_hd')==='1'}catch(e){}
+let HD=true,fx=[];try{HD=localStorage.getItem('cs_hd')!=='0'}catch(e){}
 const ok=k=>HD&&IMG[k]&&IMG[k].complete&&IMG[k].naturalWidth;
 const FRUIT=['#d9872b','#ff9ecb','#ff7a50','#eef3f0','#e63946','#ff8c1a'];
 const pairsOf=n=>{const a=[];for(let i=1;i<=10;i++){const j=n/i;if(j>=i&&j<=10&&Number.isInteger(j))a.push([i,j])}return a};
@@ -100,7 +103,7 @@ function cut(o,ang){items.splice(items.indexOf(o),1);S.swing=1;
  halves(o,ang);add('slash',{x:o.x,y:o.y,a:ang,c:'#6fe8ff',t:.28});
  if(o.a*o.b===S.target){const k=key(o.a,o.b),fresh=!S.found.has(k);S.found.add(k);if(fresh){S.popKey=k;S.popAt=performance.now()}S.combo++;const p=(fresh?20:10)+(S.combo-1)*5;S.score+=p;add('ring',{x:o.x,y:o.y,c:FRUIT[o.f],t:.45});if(S.combo>2){add('rays',{x:o.x,y:o.y,c:'#ffd86b',t:.5});add('flash',{c:'#ffb347',t:.18});if(HD)say(S.combo+' COMBO!',W/2,H*.44,'#ff5ca8',44)}if(HD)burst(o.x,o.y,'#fff',30);burst(o.x,o.y,FRUIT[o.f],36);burst(o.x,o.y,'#ffe45c',14);beep(500+S.combo*60,.18,'triangle',1200);
   say((S.combo>1?S.combo+' 連斬！':fresh?'漂亮！':'好刀法！')+' +'+p,o.x,o.y,'#ffe45c');
-  if(!S.next&&S.found.size===S.pairs.length){S.score+=50;S.done_n++;add('rays',{x:W/2,y:H*.3,c:'#7dffb2',t:1});add('flash',{c:'#7dffb2',t:.3});say('全部找到！+50',W/2,H*.37,'#7dffb2',30);burst(W/2,H*.3,'#7dffb2',60);S.next=true;S.hold=1.4}}
+  if(!S.next&&S.found.size===S.pairs.length){S.score+=50;S.done_n++;add('rays',{x:W/2,y:H*.3,c:'#7dffb2',t:1});add('flash',{c:'#7dffb2',t:.3});say('全部找到！+50',W/2,Math.max(H*.37,205*K),'#7dffb2',30);burst(W/2,H*.3,'#7dffb2',60);S.next=true;S.hold=1.4}}
  else{burst(o.x,o.y,'#777',18);beep(220,.3,'sawtooth',90);say(o.a+'×'+o.b+' 不是 '+S.target+' 喔',o.x,o.y,'#ff9bb0',24);lose()}}
 
 function setVer(v){HD=v;try{localStorage.setItem('cs_hd',v?1:0)}catch(e){}document.getElementById('v0').className=v?'':'on';document.getElementById('v1').className=v?'on':''}
@@ -141,6 +144,11 @@ function chips(){try{localStorage.setItem('cs_sel',JSON.stringify(sel))}catch(e)
   b.onclick=()=>{if(!sel.includes(n))sel.push(n);else if(sel.length>1)sel=sel.filter(x=>x!==n);sel.sort((x,y)=>x-y);chips()};return b}));
  $('numbtn').textContent='🔢 修行數字：'+(sel.length===10?'全部':sel.join('、'))}
 $('all').onclick=()=>{sel=[1,2,3,4,5,6,7,8,9,10];chips()};chips();
+/* 橫式裝置自動顯示全螢幕按鈕 */
+const root=document.documentElement,reqFs=root.requestFullscreen||root.webkitRequestFullscreen,isFs=()=>document.fullscreenElement||document.webkitFullscreenElement;
+function fsBtn(){$('fs').style.display=reqFs&&innerWidth>innerHeight?'block':'none';$('fs').textContent=isFs()?'✕ 離開全螢幕':'⛶ 全螢幕'}
+$('fs').onclick=()=>{const p=isFs()?(document.exitFullscreen||document.webkitExitFullscreen).call(document):reqFs.call(root);if(p&&p.catch)p.catch(()=>{$('fs').textContent='請按 F11 全螢幕'})};
+addEventListener('resize',fsBtn);document.addEventListener('fullscreenchange',fsBtn);document.addEventListener('webkitfullscreenchange',fsBtn);fsBtn();
 screen();loadBoard().then(sync);
 const pos=e=>{const r=cv.getBoundingClientRect();return{x:e.clientX-r.left,y:e.clientY-r.top,t:performance.now()}};
 cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);down=pos(e);trail=[down]});
