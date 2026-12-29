@@ -1,0 +1,9 @@
+"catslice": {
+  ".read": true,
+  "$name": {
+    ".write": "auth != null && newData.exists()",
+    ".validate": "$name.length <= 8 && newData.hasChildren(['best']) && (!data.exists() || newData.child('best').val() > data.child('best').val())",
+    "best": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 100000" },
+    "$other": { ".validate": false }
+  }
+}
