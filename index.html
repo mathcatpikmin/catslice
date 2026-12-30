@@ -61,7 +61,7 @@ h1 small{display:block;font-size:.46em;letter-spacing:8px;color:#fff;text-shadow
 <div class="ver"><button id="l0">🌱 見習武士</button><button id="l1">⚔️ 劍聖試練</button></div>
 <div class="ver"><button id="v0">🎨 可愛版</button><button id="v1">✨ 華麗版</button></div>
 <p id="out" style="text-decoration:underline;font-size:14px;display:none">換一位武士</p>
-<p id="home" style="text-decoration:underline;font-size:15px;display:none">回主畫面</p></div><p id="copy">©️ 貓咪老師 2027 v1.2</p></div>
+<p id="home" style="text-decoration:underline;font-size:15px;display:none">回主畫面</p></div><p id="copy">©️ 貓咪老師 2027 v1.3</p></div>
 <button id="fs">⛶ 全螢幕</button>
 <div class="modal" id="nums"><div class="card"><h2>🔢 挑選修行數字</h2><div id="chips"></div><div class="row"><button id="all">全部</button><button data-x>決定</button></div></div></div>
 <div class="modal" id="help"><div class="card"><h2>📜 修行心得</h2><ul><li>手指滑動揮刀，切開<b>乘起來等於目標數字</b>的點心</li><li>開戰前可挑選修行數字（1～10）</li><li>找齊所有組合，就換下一個數字</li><li><b>見習武士</b>速度較慢、分數減半；<b>劍聖試練</b>速度快、分數高</li><li>連斬越多，分數越高、速度越快</li><li>切錯、漏掉正確答案、切到魚骨：少一條貓命</li><li>切到花火炸彈：立刻結束</li><li>櫻花可以補回一條命（最多三條）</li></ul><button data-x>領悟了</button></div></div>
@@ -90,13 +90,14 @@ let S=null,items=[],parts=[],texts=[],trail=[],last=0,down=null,AC;
 function beep(f,t,type='triangle',to){try{const o=AC.createOscillator(),v=AC.createGain();o.type=type;o.frequency.value=f;if(to)o.frequency.exponentialRampToValueAtTime(to,AC.currentTime+t);v.gain.setValueAtTime(.15,AC.currentTime);v.gain.exponentialRampToValueAtTime(.001,AC.currentTime+t);o.connect(v).connect(AC.destination);o.start();o.stop(AC.currentTime+t)}catch(e){}}
 function say(s,x,y,c,size=28){texts.push({s,x,y,c,size,t:1.2})}
 function newTarget(){let n;const all=pool();do n=pick(all);while(n===S.target);S.target=n;S.pairs=pairsOf(n);S.found=new Set();
- items.forEach(o=>o.old=true);S.next=false;S.spawn=.05;say('新目標 '+n+'！',W/2,H*.3,'#ffe45c',34)}
+ items.forEach(o=>o.old=true);S.next=false;S.spawn=.05;S.dry=0;S.need=Math.random()*4|0;say('新目標 '+n+'！',W/2,H*.3,'#ffe45c',34)}
 document.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>document.getElementById(b.dataset.m).style.display='flex');
 document.querySelectorAll('[data-x]').forEach(b=>b.onclick=()=>b.closest('.modal').style.display='none');
 function start(){try{AC=AC||new AudioContext();AC.resume()}catch(e){}items=[];parts=[];texts=[];fx=[];S={score:0,hearts:3,done_n:0,combo:0,dull:0,swing:0,shake:0,spawn:.3,target:0,next:false,time:0};menu.style.display='none';newTarget()}
-function expr(){const need=S.pairs.filter(p=>!S.found.has(key(...p)));const have=items.some(o=>!o.old&&o.a*o.b===S.target);
- if(!have||Math.random()<.35){const p=pick(need.length?need:S.pairs);return Math.random()<.5?[p[0],p[1]]:[p[1],p[0]]}
- let a,b;do{if(Math.random()<.6){const p=pick(S.pairs);a=p[0];b=p[1]+pick([-1,1])}else{a=pick(sel);b=1+(Math.random()*10|0)}if(Math.random()<.5)[a,b]=[b,a]}while(a*b===S.target||a<1||b<1||a>10||b>10);return[a,b]}
+function expr(){const need=S.pairs.filter(p=>!S.found.has(key(...p)));
+ /* 正確答案前面先隨機出 0～3 個干擾，出現時機猜不到 */
+ if(S.dry>=S.need){S.dry=0;S.need=Math.random()*4|0;const p=pick(need.length?need:S.pairs);return Math.random()<.5?[p[0],p[1]]:[p[1],p[0]]}
+ S.dry++;let a,b;do{if(Math.random()<.6){const p=pick(S.pairs);a=p[0];b=p[1]+pick([-1,1])}else{a=pick(sel);b=1+(Math.random()*10|0)}if(Math.random()<.5)[a,b]=[b,a]}while(a*b===S.target||a<1||b<1||a>10||b>10);return[a,b]}
 /* 兩個物件在之後飛行中最近的距離 */
 function gap(a,b){let m=1e9;for(let t=0;t<3.6;t+=.08){const A=a.k*t,B=b.k*t,ay=a.y+a.vy*A+a.grav*A*A/2,by=b.y+b.vy*B+b.grav*B*B/2;if(ay<H&&by<H)m=Math.min(m,Math.hypot(a.x+a.vx*A-b.x-b.vx*B,ay-by))}return m}
 function spawn(){const q=Math.random(),boom=S.time>10&&q<.08&&!items.some(o=>o.bomb),bone=!boom&&q<.2,life=!boom&&!bone&&S.hearts<3&&q>.93&&!items.some(o=>o.life),r=Math.max(34,U*(W>H?.13:.12)),span=Math.min(W,H*1.5),grav=H*.45,lo=(W-span)/2+r,len=span-2*r;
