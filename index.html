@@ -47,6 +47,7 @@ h1 small{display:block;font-size:.46em;letter-spacing:8px;color:#fff;text-shadow
 #fs{position:absolute;left:10px;bottom:10px;z-index:3;display:none;font-size:18px;padding:9px 18px;background:rgba(60,10,40,.85);border-color:#ffd86b;box-shadow:0 0 14px #ff7a3d}
 @media (min-height:850px) and (orientation:landscape){#fs{font-size:26px;padding:14px 26px}}
 #copy{position:absolute;right:12px;bottom:6px;margin:0;font-size:13px;opacity:.8;pointer-events:none}
+@media (orientation:portrait) and (max-height:740px){#hero{display:none}#menu{gap:6px;padding:8px}#story{font-size:13px!important;line-height:1.45!important}input{padding:5px 14px!important}#go{padding:6px 40px}.ver button,.row button{padding:6px 14px}#copy{position:static}}
 </style></head><body>
 <div id="wrap"><div id="stage"><canvas id="c"></canvas>
 <div id="menu"><div class="col"><h1>喵刃傳<small>九九秘卷</small></h1>
@@ -57,12 +58,13 @@ h1 small{display:block;font-size:.46em;letter-spacing:8px;color:#fff;text-shadow
 <p id="msg" style="color:#ff9bb0;display:none"></p><button id="go">出陣</button>
 <div class="row"><button data-m="nums" id="numbtn"></button></div>
 <div class="row"><button data-m="help">📜 遊戲說明</button><button data-m="rank">🏆 英雄榜</button></div>
+<div class="ver"><button id="l0">🌱 小試身手</button><button id="l1">⚔️ 武術大師</button></div>
 <div class="ver"><button id="v0">🎨 可愛版</button><button id="v1">✨ 華麗版</button></div>
 <p id="out" style="text-decoration:underline;font-size:14px;display:none">換一位武士</p>
-<p id="home" style="text-decoration:underline;font-size:15px;display:none">回主畫面</p></div><p id="copy">©️ 貓咪老師 2027 v1.0</p></div>
+<p id="home" style="text-decoration:underline;font-size:15px;display:none">回主畫面</p></div><p id="copy">©️ 貓咪老師 2027 v1.1</p></div>
 <button id="fs">⛶ 全螢幕</button>
 <div class="modal" id="nums"><div class="card"><h2>🔢 挑選修行數字</h2><div id="chips"></div><div class="row"><button id="all">全部</button><button data-x>決定</button></div></div></div>
-<div class="modal" id="help"><div class="card"><h2>📜 修行心得</h2><ul><li>手指滑動揮刀，切開<b>乘起來等於目標數字</b>的點心</li><li>開戰前可挑選修行數字（1～10）</li><li>找齊所有組合，就換下一個數字</li><li>連斬越多，分數越高、速度越快</li><li>切錯、漏掉正確答案、切到魚骨：少一條貓命</li><li>切到花火炸彈：立刻結束</li><li>櫻花可以補回一條命（最多三條）</li></ul><button data-x>領悟了</button></div></div>
+<div class="modal" id="help"><div class="card"><h2>📜 修行心得</h2><ul><li>手指滑動揮刀，切開<b>乘起來等於目標數字</b>的點心</li><li>開戰前可挑選修行數字（1～10）</li><li>找齊所有組合，就換下一個數字</li><li><b>小試身手</b>速度較慢、分數減半；<b>武術大師</b>速度快、分數高</li><li>連斬越多，分數越高、速度越快</li><li>切錯、漏掉正確答案、切到魚骨：少一條貓命</li><li>切到花火炸彈：立刻結束</li><li>櫻花可以補回一條命（最多三條）</li></ul><button data-x>領悟了</button></div></div>
 <div class="modal" id="rank"><div class="card"><h2 id="title2">🏆 英雄榜</h2><ol id="board"></ol><button data-x>關閉</button></div></div>
 </div></div>
 <script src="art.js"></script>
@@ -79,7 +81,9 @@ const pairsOf=n=>{const a=[];for(let i=1;i<=10;i++){const j=n/i;if(j>=i&&j<=10&&
 /* 玩家挑選的修行數字（1~10） */
 let sel=[1,2,3,4,5,6,7,8,9,10];try{const v=JSON.parse(localStorage.getItem('cs_sel'));if(Array.isArray(v)&&v.length)sel=v.filter(n=>n>=1&&n<=10)}catch(e){}
 const pool=()=>[...new Set(sel.flatMap(a=>[1,2,3,4,5,6,7,8,9,10].map(b=>a*b)))];
-const ramp=()=>Math.min(1,(S?S.time:0)/45),speed=()=>1+.35*ramp()+Math.min(S?S.combo:0,10)*.1*(.4+.6*ramp()); /* 開場放慢，45 秒漸進到正常 */
+/* 難度：小試身手(慢、分數減半)、武術大師(原速) */
+let PRO=false;try{PRO=localStorage.getItem('cs_lv')==='1'}catch(e){}
+const ramp=()=>Math.min(1,(S?S.time:0)/45),speed=()=>(PRO?1:.65)*(1+.35*ramp()+Math.min(S?S.combo:0,10)*.1*(.4+.6*ramp())),pts=n=>PRO?n:Math.ceil(n/2); /* 開場放慢，45 秒漸進到正常 */
  /* 連斬越多越快，扣命後歸零 */
 const rnd=(a,b)=>a+Math.random()*(b-a),pick=a=>a[Math.random()*a.length|0],key=(a,b)=>Math.min(a,b)+'x'+Math.max(a,b);
 let S=null,items=[],parts=[],texts=[],trail=[],last=0,down=null,AC;
@@ -110,13 +114,15 @@ function cut(o,ang){items.splice(items.indexOf(o),1);S.swing=1;
  if(o.bone){S.dull=.8;burst(o.x,o.y,'#ddd',20);beep(160,.35,'square',60);say('鏘！切到魚骨',o.x,o.y,'#d8d8e8');lose();return}
  if(o.life){add('rays',{x:o.x,y:o.y,c:'#ff8ac8',t:.9});add('ring',{x:o.x,y:o.y,c:'#ffb7d5',t:.6});if(S.hearts<3){S.hearts++;say('櫻花續命 +1',o.x,o.y,'#ffb7d5',32)}burst(o.x,o.y,'#ffb7d5',50);burst(o.x,o.y,'#fff',16);beep(600,.5,'sine',1500);return}
  halves(o,ang);add('slash',{x:o.x,y:o.y,a:ang,c:'#6fe8ff',t:.28});
- if(o.a*o.b===S.target){const k=key(o.a,o.b),fresh=!S.found.has(k);S.found.add(k);if(fresh){S.popKey=k;S.popAt=performance.now()}S.combo++;const p=(fresh?20:10)+(S.combo-1)*5;S.score+=p;add('ring',{x:o.x,y:o.y,c:FRUIT[o.f],t:.45});if(S.combo>2){add('rays',{x:o.x,y:o.y,c:'#ffd86b',t:.5});add('flash',{c:'#ffb347',t:.18});if(HD)say(S.combo+' COMBO!',W/2,H*.44,'#ff5ca8',44)}if(HD)burst(o.x,o.y,'#fff',30);burst(o.x,o.y,FRUIT[o.f],36);burst(o.x,o.y,'#ffe45c',14);beep(500+S.combo*60,.18,'triangle',1200);
+ if(o.a*o.b===S.target){const k=key(o.a,o.b),fresh=!S.found.has(k);S.found.add(k);if(fresh){S.popKey=k;S.popAt=performance.now()}S.combo++;const p=pts((fresh?20:10)+(S.combo-1)*5);S.score+=p;add('ring',{x:o.x,y:o.y,c:FRUIT[o.f],t:.45});if(S.combo>2){add('rays',{x:o.x,y:o.y,c:'#ffd86b',t:.5});add('flash',{c:'#ffb347',t:.18});if(HD)say(S.combo+' COMBO!',W/2,H*.44,'#ff5ca8',44)}if(HD)burst(o.x,o.y,'#fff',30);burst(o.x,o.y,FRUIT[o.f],36);burst(o.x,o.y,'#ffe45c',14);beep(500+S.combo*60,.18,'triangle',1200);
   say((S.combo>1?S.combo+' 連斬！':fresh?'漂亮！':'好刀法！')+' +'+p,o.x,o.y,'#ffe45c');
-  if(!S.next&&S.found.size===S.pairs.length){S.score+=50;S.done_n++;add('rays',{x:W/2,y:H*.3,c:'#7dffb2',t:1});add('flash',{c:'#7dffb2',t:.3});say('全部找到！+50',W/2,Math.max(H*.37,205*K),'#7dffb2',30);burst(W/2,H*.3,'#7dffb2',60);S.next=true;S.hold=.7}}
+  if(!S.next&&S.found.size===S.pairs.length){S.score+=pts(50);S.done_n++;add('rays',{x:W/2,y:H*.3,c:'#7dffb2',t:1});add('flash',{c:'#7dffb2',t:.3});say('全部找到！+'+pts(50),W/2,Math.max(H*.37,205*K),'#7dffb2',30);burst(W/2,H*.3,'#7dffb2',60);S.next=true;S.hold=.7}}
  else if(o.old)burst(o.x,o.y,'#ccc',14); /* 上一題留下的：切錯不扣命 */
  else{burst(o.x,o.y,'#777',18);beep(220,.3,'sawtooth',90);say(o.a+'×'+o.b+' 不是 '+S.target+' 喔',o.x,o.y,'#ff9bb0',24);lose()}}
 
 function setVer(v){HD=v;try{localStorage.setItem('cs_hd',v?1:0)}catch(e){}document.getElementById('v0').className=v?'':'on';document.getElementById('v1').className=v?'on':''}
+function setLv(v){PRO=v;try{localStorage.setItem('cs_lv',v?1:0)}catch(e){}document.getElementById('l0').className=v?'':'on';document.getElementById('l1').className=v?'on':''}
+document.getElementById('l0').onclick=()=>setLv(false);document.getElementById('l1').onclick=()=>setLv(true);setLv(PRO);
 document.getElementById('v0').onclick=()=>setVer(false);document.getElementById('v1').onclick=()=>setVer(true);setVer(HD);
 /* 華麗版特效 */
 const add=(type,o)=>{if(HD)fx.push({type,life:o.t,...o})};
